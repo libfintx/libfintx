@@ -147,8 +147,12 @@ namespace libfintx.FinTS
             else
             {
                 SystemId = ConnectionDetails.CustomerSystemId;
-                ApplyStoredBankParameters();
             }
+
+            // The bank sends the BPD only when the stored version is outdated, also to the synchronization: without
+            // the stored ones a new client would build every later order without them (e.g. a pain format the bank
+            // does not accept).
+            ApplyStoredBankParameters();
 
             try
             {
