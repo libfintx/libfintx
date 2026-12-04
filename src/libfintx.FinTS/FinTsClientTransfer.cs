@@ -649,17 +649,29 @@ namespace libfintx.FinTS
 
         /// <summary>
         /// Throws when a collective order has more transactions than the bank accepts: the maximum of the order
-        /// parameters (e.g. HICCMS) and of the verification of payee (HIVPPS), element 1 of the parameter group.
+        /// parameters and of the verification of payee (HIVPPS). HICCMS and HIIPMS start with the maximum, HICMES with
+        /// the minimum and maximum lead time.
         /// </summary>
         private void CheckMaximumTransactions(string segmentId, string parameterSegment, int count)
         {
-            var parameters = BPD?.SegmentList?.Where(s => s.Name == parameterSegment).OrderByDescending(s => s.Version).FirstOrDefault();
-            if (parameters?.DataElements.Count > 3 && int.TryParse(Helper.SplitDataElementGroup(parameters.DataElements[3])[0], out var max) && max > 0 && count > max)
+            var index = parameterSegment == "HICMES" ? 2 : 0;
+            var group = OrderParameters(parameterSegment);
+            if (index < group.Count && int.TryParse(group[index], out var max) && max > 0 && count > max)
                 throw new ArgumentException($"The bank accepts at most {max} transactions in {segmentId} ({count} given).");
 
             var vop = BPD?.HIVPPS;
             if (vop != null && vop.PaymentOrders.Contains(segmentId) && vop.MaxTransactions > 0 && count > vop.MaxTransactions)
                 throw new ArgumentException($"The bank checks at most {vop.MaxTransactions} payees per order ({count} given).");
+        }
+
+        /// <summary>
+        /// Parameter group of the latest version of an order parameter segment such as HICCMS; empty when the bank
+        /// does not send the segment.
+        /// </summary>
+        private List<string> OrderParameters(string parameterSegment)
+        {
+            var parameters = BPD?.SegmentList?.Where(s => s.Name == parameterSegment).OrderByDescending(s => s.Version).FirstOrDefault();
+            return parameters?.DataElements.Count > 3 ? Helper.SplitDataElementGroup(parameters.DataElements[3]) : new List<string>();
         }
 
         /// <summary>

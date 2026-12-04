@@ -262,4 +262,26 @@ public class Test_PaymentOrders
         Assert.StartsWith(segmentId + ":3:1+" + OwnIban + ":DEUTDEFFXXX:0099164406:01:280:10070000+3,5:EUR++urn?:iso?:std?:iso?:20022?:tech?:xsd?:pain.001.001.09+@", segment);
         Assert.Contains("<NbOfTxs>2</NbOfTxs>", Pain(segment));
     }
+
+    [Theory]
+    [InlineData(false, "HKCCM", "HICCMS:33:1:4+1+1+0+1:J:J'")]
+    [InlineData(true, "HKCME", "HICMES:34:1:4+1+1+0+2:180:1:J:J'")]   // the maximum comes after the lead times (not the 2)
+    public async Task Test_CollectiveTransfer_MoreThanTheMaximumIsNotSent(bool terminated, string segmentId, string parameters)
+    {
+        using var server = Bank(segmentId);
+        var client = CreateClient(server, 3);
+        client.BPD = BPD.Parse("HIBPA:4:3:5+1+280:10070000+Fake Bank+0+1+300+9999'" + parameters);
+        var items = new List<Pain00100203CtData>
+        {
+            new Pain00100203CtData { Receiver = "A", ReceiverIban = "DE02100700000123456789", Amount = 1m, Usage = "1" },
+            new Pain00100203CtData { Receiver = "B", ReceiverIban = "DE02500105170137075030", Amount = 2.5m, Usage = "2" },
+        };
+
+        var error = await Assert.ThrowsAsync<ArgumentException>(() => terminated
+            ? client.CollectiveTransfer_Terminated(null, items, "2", 3.5m, new DateTime(2026, 12, 1), null)
+            : client.CollectiveTransfer(null, items, "2", 3.5m, null));
+
+        Assert.Contains("at most 1 ", error.Message);
+        Assert.DoesNotContain(server.Requests, r => r.Contains(segmentId + ":"));
+    }
 }
