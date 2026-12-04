@@ -72,7 +72,7 @@ namespace libfintx.FinTS
             var pain = Helper.CreatePainCollectiveCreditTransfer(client, painData, numberOfTransactions, totalAmount,
                 executionDay, messageId: messageId, debtorBic: debtorBic);
             return Helper.PaymentOrderSegment("HKCME", 1, segmentNumber, kti,
-                new[] { Converter.ToFinTsAmount(totalAmount) + DEG.Separator + "EUR", string.Empty }, pain);
+                new[] { client.CollectiveTotal("HICMES", totalAmount), string.Empty }, pain);
         }
     }
 }

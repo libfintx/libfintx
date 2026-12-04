@@ -240,12 +240,17 @@ public class Test_PaymentOrders
     }
 
     [Theory]
-    [InlineData(false, "HKCCM")]
-    [InlineData(true, "HKCME")]
-    public async Task Test_CollectiveTransfer(bool terminated, string segmentId)
+    // order parameters [max. transactions, total required, single booking allowed], HICMES with the lead times first
+    [InlineData(false, "HKCCM", "HICCMS:33:1:4+1+1+0+1000:J:J'", "3,5:EUR")]
+    [InlineData(false, "HKCCM", "HICCMS:21:1:4+1+1+1+999:N:J'", "")]                 // total not required: must stay empty
+    [InlineData(false, "HKCCM", "", "")]                                               // no parameters: as before #84
+    [InlineData(true, "HKCME", "HICMES:34:1:4+1+1+0+1:180:1000:J:J'", "3,5:EUR")]
+    [InlineData(true, "HKCME", "HICMES:47:1:3+1+1+1+1:400:999:N:J'", "")]
+    public async Task Test_CollectiveTransfer(bool terminated, string segmentId, string parameters, string total)
     {
         using var server = Bank(segmentId);
         var client = CreateClient(server, 3);
+        client.BPD = BPD.Parse("HIBPA:4:3:5+1+280:10070000+Fake Bank+0+1+300+9999'" + parameters);
         var items = new List<Pain00100203CtData>
         {
             new Pain00100203CtData { Receiver = "A", ReceiverIban = "DE02100700000123456789", Amount = 1m, Usage = "1" },
@@ -259,7 +264,7 @@ public class Test_PaymentOrders
         Assert.Equal(OrderStatus.Accepted, result.GetOrderStatus());
         var segment = server.Segment(segmentId);
         // account, total (Summenfeld, btg "wrt:EUR"), single booking requested (empty), descriptor, pain
-        Assert.StartsWith(segmentId + ":3:1+" + OwnIban + ":DEUTDEFFXXX:0099164406:01:280:10070000+3,5:EUR++urn?:iso?:std?:iso?:20022?:tech?:xsd?:pain.001.001.09+@", segment);
+        Assert.StartsWith(segmentId + ":3:1+" + OwnIban + ":DEUTDEFFXXX:0099164406:01:280:10070000+" + total + "++urn?:iso?:std?:iso?:20022?:tech?:xsd?:pain.001.001.09+@", segment);
         Assert.Contains("<NbOfTxs>2</NbOfTxs>", Pain(segment));
     }
 

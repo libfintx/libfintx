@@ -675,6 +675,19 @@ namespace libfintx.FinTS
         }
 
         /// <summary>
+        /// Total (Summenfeld, btg "wrt:EUR") of a collective order, filled only when the order parameters say
+        /// "Summenfeld benötigt" = J: HICCMS and HIIPMS [max. transactions, total required, ...], HICMES [min. and
+        /// max. lead time, max. transactions, total required, ...]. Otherwise, and without parameters, it stays empty: a
+        /// bank announcing N rejected collective orders with a filled total (9050, 3999).
+        /// </summary>
+        internal string CollectiveTotal(string parameterSegment, decimal totalAmount)
+        {
+            var index = parameterSegment == "HICMES" ? 3 : 1;
+            var group = OrderParameters(parameterSegment);
+            return index < group.Count && group[index] == "J" ? Converter.ToFinTsAmount(totalAmount) + DEG.Separator + "EUR" : string.Empty;
+        }
+
+        /// <summary>
         /// KTI and BIC of the own account for a payment order, as the bank reports it in HISPA (HKSPA, as python-fints
         /// does before every order); some banks reject IBAN and BIC alone with 9210 "Keine gültige Kontoverbindung".
         /// Otherwise the account of the user parameters with IBAN and BIC of the connection details. The BIC also goes

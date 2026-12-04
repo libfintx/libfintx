@@ -58,7 +58,7 @@ namespace libfintx.FinTS
                 new DateTime(1999, 1, 1), instantPayment: true, messageId: messageId, debtorBic: debtorBic);
             var after = version >= 2 && allowConversion.HasValue ? new[] { allowConversion.Value ? "J" : "N" } : null;
             return Helper.PaymentOrderSegment("HKIPM", version, segmentNumber, kti,
-                new[] { Converter.ToFinTsAmount(totalAmount) + DEG.Separator + "EUR" }, pain, after);
+                new[] { client.CollectiveTotal("HIIPMS", totalAmount) }, pain, after);
         }
     }
 

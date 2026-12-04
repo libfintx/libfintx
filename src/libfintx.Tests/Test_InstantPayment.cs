@@ -232,4 +232,22 @@ public class Test_InstantPayment
             new List<libfintx.Sepa.Pain00100203CtData> { new libfintx.Sepa.Pain00100203CtData(), new libfintx.Sepa.Pain00100203CtData() }, "2", 2m, null));
         Assert.Empty(server.Requests);
     }
+
+    [Theory]
+    [InlineData("500:J::", "3,5:EUR")]   // HIIPMS [max. transactions, total required, conversion allowed, formats]
+    [InlineData("500:N::", "")]          // total not required: must stay empty
+    public async Task Test_CollectiveInstantTransfer_Total(string parameters, string total)
+    {
+        using var server = Bank("HIRMS:3:2:3+0020::Auftrag ausgeführt.'");
+        var client = CreateClient(server, Bpd.Replace("500:J::", parameters));
+        var items = new List<libfintx.Sepa.Pain00100203CtData>
+        {
+            new libfintx.Sepa.Pain00100203CtData { Receiver = "A", ReceiverIban = Payee, Amount = 1m, Usage = "1" },
+            new libfintx.Sepa.Pain00100203CtData { Receiver = "B", ReceiverIban = "DE02500105170137075030", Amount = 2.5m, Usage = "2" },
+        };
+
+        await client.CollectiveInstantTransfer(null, items, "2", 3.5m, null);
+
+        Assert.StartsWith("HKIPM:3:1+" + OwnIban + ":DEUTDEFFXXX+" + total + "+" + Pain09 + "+@", server.Segment("HKIPM"));
+    }
 }
