@@ -207,10 +207,6 @@ public partial class FinTsClient
                 }
             }
 
-            // Fallback if HIKAZS is not delivered by BPD (eg. Postbank)
-            if (this.HIKAZS == 0)
-                this.HIKAZS = 0;
-
             // If HITANS wasn't set from the response (e.g. bank skipped BPD because version is unchanged),
             // fall back to the cached BPD file so that HKTAN is included in the next INI message.
             if (this.HITANS == 0)
