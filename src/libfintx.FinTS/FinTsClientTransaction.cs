@@ -57,10 +57,14 @@ namespace libfintx.FinTS
             if (result.HasError || result.IsAuthenticationPending)
                 return result.TypedResult<List<SwiftStatement>>();
 
+            // A bank that delivers statements only in camt names no HKKAZ version in its BPD
+            if (HIKAZS == 0)
+                return new HBCIDialogResult<List<SwiftStatement>>(
+                    new[] { new HBCIBankMessage("9000", "Die Bank bietet keine Umsätze im Format MT940 (HKKAZ) an. Transactions_camt ruft sie im Format camt ab.") }, null);
+
             string startDateStr = startDate?.ToString("yyyyMMdd");
             string endDateStr = endDate?.ToString("yyyyMMdd");
 
-            // Success
             string BankCode = await Transaction.HKKAZ(this, startDateStr, endDateStr, null);
             result = new HBCIDialogResult(Parse_BankCode(BankCode), BankCode);
             if (result.HasError)

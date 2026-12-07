@@ -133,6 +133,7 @@ public class Test_PendingAuthentication
             _ => Header + "HIRMG:2:2+3060::Teilweise liegen Warnungen/Hinweise vor.'HIRMS:3:2:3+3076::Keine starke Authentifizierung erforderlich.'" + Hikaz(4) + "HNHBS:5:1+2'",
         };
         using var bank = new TestBank(Bpd(2, 1, 1), hkkaz, InitWithoutSca);
+        bank.Client.HIKAZS = 7;
         var (dialog, _) = CreateTanDialog();
 
         var result = await bank.Client.Transactions(dialog, new DateTime(2026, 10, 1), new DateTime(2026, 10, 29));
@@ -140,6 +141,19 @@ public class Test_PendingAuthentication
         Assert.False(result.HasError);
         Assert.NotNull(result.Data);
         Assert.Equal(statements, result.Data.Count);
+    }
+
+    [Fact]
+    public async Task Transactions_WithoutHkkazInTheBpd_SendNoHkkaz()
+    {
+        using var bank = new TestBank(Bpd(2, 1, 1), init: InitWithoutSca);
+        var (dialog, _) = CreateTanDialog();
+
+        var result = await bank.Client.Transactions(dialog, new DateTime(2026, 10, 1), new DateTime(2026, 10, 29));
+
+        Assert.True(result.HasError);
+        Assert.Contains(result.Messages, m => m.Code == "9000" && m.Message.Contains("Transactions_camt"));
+        Assert.DoesNotContain(bank.Sent, m => m.Contains("HKKAZ"));
     }
 
     /// <summary>

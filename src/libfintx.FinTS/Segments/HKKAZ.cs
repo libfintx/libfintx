@@ -36,240 +36,13 @@ namespace libfintx.FinTS
     public static class HKKAZ
     {
         /// <summary>
-        /// Transactions
+        /// Transactions in MT940 format, in the HKKAZ version the bank offers (HIKAZS)
         /// </summary>
         public static async Task<String> Init_HKKAZ(FinTsClient client, string FromDate, string ToDate, string Startpoint)
         {
             client.Logger.LogInformation("Starting job HKKAZ: Request transactions");
 
-            SEG sEG = new SEG();
-            string segments = string.Empty;
-            var activeAccount = ResolveAccount(client);
-
-            client.SEGNUM = Convert.ToInt16(SEG_NUM.Seg3);
-
-            if (string.IsNullOrEmpty(FromDate))
-            {
-                if (string.IsNullOrEmpty(Startpoint))
-                {
-                    if (client.HIKAZS < 7)
-                    {
-                        StringBuilder sb = new StringBuilder();
-                        sb.Append(activeAccount.AccountNumber);
-                        sb.Append(DEG.Separator);
-                        sb.Append(activeAccount.SubAccountFeature);
-                        sb.Append(DEG.Separator);
-                        sb.Append(SEG_COUNTRY.Germany);
-                        sb.Append(DEG.Separator);
-                        sb.Append(activeAccount.AccountBankCode);
-                        sb.Append(sEG.Delimiter + DEG.DeAdd);
-                        sb.Append(sEG.Terminator);
-                        string rawData = sb.ToString();
-                        segments = sEG.toSEG(new SEG_DATA {
-                            Header = "HKKAZ", Num = client.SEGNUM, Version = client.HIKAZS, RefNum = 0, RawData = rawData}
-                        );
-                        //segments = "HKKAZ:" + client.SEGNUM + ":" + client.HIKAZS + "+" + activeAccount.AccountNumber + "::280:" + activeAccount.AccountBankCode + "+N'";
-                    }
-                    else
-                    {
-                        StringBuilder sb = new StringBuilder();
-                        sb.Append(activeAccount.AccountIban);
-                        sb.Append(DEG.Separator);
-                        sb.Append(activeAccount.AccountBic);
-                        sb.Append(DEG.Separator);
-                        sb.Append(activeAccount.AccountNumber);
-                        sb.Append(DEG.Separator);
-                        sb.Append(activeAccount.SubAccountFeature);
-                        sb.Append(DEG.Separator);
-                        sb.Append(SEG_COUNTRY.Germany);
-                        sb.Append(DEG.Separator);
-                        sb.Append(activeAccount.AccountBankCode);
-                        sb.Append(sEG.Delimiter);
-                        sb.Append(DEG.DeAdd);
-                        sb.Append(sEG.Terminator);
-                        string rawData = sb.ToString();
-                        segments = sEG.toSEG(new SEG_DATA {
-                            Header = "HKKAZ", Num = client.SEGNUM, Version = client.HIKAZS, RefNum = 0, RawData = rawData });
-
-                        //segments = "HKKAZ:" + client.SEGNUM + ":" + client.HIKAZS + "+" + activeAccount.AccountIban + ":" + activeAccount.AccountBic + ":" + activeAccount.AccountNumber + "::" + SEG_COUNTRY.Germany + ":" + activeAccount.AccountBankCode + "+N'";
-                    }
-                }
-                else
-                {
-                    if (client.HIKAZS < 7)
-                    {
-                        StringBuilder sb = new StringBuilder();
-                        sb.Append(activeAccount.AccountNumber);
-                        sb.Append(DEG.Separator);
-                        sb.Append(activeAccount.SubAccountFeature);
-                        sb.Append(DEG.Separator);
-                        sb.Append(SEG_COUNTRY.Germany);
-                        sb.Append(DEG.Separator);
-                        sb.Append(activeAccount.AccountBankCode);
-                        sb.Append(sEG.Delimiter);
-                        sb.Append(DEG.DeAdd);
-                        sb.Append(sEG.Delimiter);
-                        sb.Append(sEG.Delimiter);
-                        sb.Append(sEG.Delimiter);
-                        sb.Append(sEG.Delimiter);
-                        sb.Append(Startpoint);
-                        sb.Append(sEG.Terminator);
-                        string rawData = sb.ToString();
-                        segments = sEG.toSEG( new SEG_DATA {
-                            Header = "HKKAZ", Num = client.SEGNUM, Version = client.HIKAZS, RefNum = 0, RawData = rawData });
-                        //segments = "HKKAZ:" + client.SEGNUM + ":" + client.HIKAZS + "+" + activeAccount.AccountNumber + "::280:" + activeAccount.AccountBankCode + "+N++++" + Startpoint + "'";
-                    }  
-                    else
-                    {
-                        StringBuilder sb = new StringBuilder();
-                        sb.Append(activeAccount.AccountIban);
-                        sb.Append(DEG.Separator);
-                        sb.Append(activeAccount.AccountBic);
-                        sb.Append(DEG.Separator);
-                        sb.Append(activeAccount.AccountNumber);
-                        sb.Append(DEG.Separator);
-                        sb.Append(activeAccount.SubAccountFeature);
-                        sb.Append(DEG.Separator);
-                        sb.Append(SEG_COUNTRY.Germany);
-                        sb.Append(activeAccount.AccountBankCode);
-                        sb.Append(sEG.Delimiter);
-                        sb.Append(DEG.DeAdd);
-                        sb.Append(sEG.Delimiter);
-                        sb.Append(sEG.Delimiter);
-                        sb.Append(sEG.Delimiter);
-                        sb.Append(sEG.Delimiter);
-                        sb.Append(Startpoint);
-                        sb.Append(sEG.Terminator);
-                        string rawData = sb.ToString();
-                        segments = sEG.toSEG(new SEG_DATA { Header = "HKKAZ", Num = client.SEGNUM, Version = client.HIKAZS,
-                            RefNum = 0, RawData = rawData });
-                        //segments = "HKKAZ:" + client.SEGNUM + ":" + client.HIKAZS + "+" + activeAccount.AccountIban + ":" + activeAccount.AccountBic + ":" + activeAccount.AccountNumber + "::280:" + activeAccount.AccountBankCode + "+N++++" + Startpoint + "'";
-                    }   
-                }
-            }
-            else
-            {
-                if (string.IsNullOrEmpty(Startpoint))
-                {
-                    if (client.HIKAZS < 7)
-                    {
-                        StringBuilder sb = new StringBuilder();
-                        sb.Append(activeAccount.AccountNumber);
-                        sb.Append(DEG.Separator);
-                        sb.Append(activeAccount.SubAccountFeature);
-                        sb.Append(DEG.Separator);
-                        sb.Append(SEG_COUNTRY.Germany);
-                        sb.Append(DEG.Separator);
-                        sb.Append(activeAccount.AccountBankCode);
-                        sb.Append(sEG.Delimiter);
-                        sb.Append(DEG.DeAdd);
-                        sb.Append(sEG.Delimiter);
-                        sb.Append(FromDate);
-                        sb.Append(sEG.Delimiter);
-                        sb.Append(ToDate);
-                        sb.Append(sEG.Terminator);
-                        string rawData = sb.ToString();
-                        segments = sEG.toSEG(new SEG_DATA
-                        {
-                            Header = "HKKAZ",
-                            Num = client.SEGNUM,
-                            Version = client.HIKAZS,
-                            RefNum = 0,
-                            RawData = rawData
-                        });
-                        //segments = "HKKAZ:" + client.SEGNUM + ":" + client.HIKAZS + "+" + activeAccount.AccountNumber + "::280:" + activeAccount.AccountBankCode + "+N+" + FromDate + "+" + ToDate + "'";
-                    }
-                    else
-                    {
-                        StringBuilder sb = new StringBuilder();
-                        sb.Append(activeAccount.AccountIban);
-                        sb.Append(DEG.Separator);
-                        sb.Append(activeAccount.AccountBic);
-                        sb.Append(DEG.Separator);
-                        sb.Append(activeAccount.AccountNumber);
-                        sb.Append(DEG.Separator);
-                        sb.Append(activeAccount.SubAccountFeature);
-                        sb.Append(DEG.Separator);
-                        sb.Append(SEG_COUNTRY.Germany);
-                        sb.Append(DEG.Separator);
-                        sb.Append(activeAccount.AccountBankCode);
-                        sb.Append(sEG.Delimiter);
-                        sb.Append(DEG.DeAdd);
-                        sb.Append(sEG.Delimiter);
-                        sb.Append(FromDate);
-                        sb.Append(sEG.Delimiter);
-                        sb.Append(ToDate);
-                        sb.Append(sEG.Terminator);
-                        string rawData = sb.ToString();
-                        segments = sEG.toSEG(new SEG_DATA
-                        {
-                            Header = "HKKAZ",
-                            Num = client.SEGNUM,
-                            Version = client.HIKAZS,
-                            RefNum = 0,
-                            RawData = rawData
-                        });
-                        //segments = "HKKAZ:" + client.SEGNUM + ":" + client.HIKAZS + "+" + activeAccount.AccountIban + ":" + activeAccount.AccountBic + ":" + activeAccount.AccountNumber + "::280:" + activeAccount.AccountBankCode + "+N+" + FromDate + "+" + ToDate + "'";
-                    }
-                }
-                else
-                {
-                    if (client.HIKAZS < 7)
-                    {
-                        StringBuilder sb = new StringBuilder();
-                        sb.Append(activeAccount.AccountNumber);
-                        sb.Append(DEG.Separator);
-                        sb.Append(activeAccount.SubAccountFeature);
-                        sb.Append(DEG.Separator);
-                        sb.Append(SEG_COUNTRY.Germany);
-                        sb.Append(DEG.Separator);
-                        sb.Append(activeAccount.AccountBankCode);
-                        sb.Append(sEG.Delimiter);
-                        sb.Append(DEG.DeAdd);
-                        sb.Append(sEG.Delimiter);
-                        sb.Append(FromDate);
-                        sb.Append(sEG.Delimiter);
-                        sb.Append(ToDate);
-                        sb.Append(sEG.Delimiter);
-                        sb.Append(sEG.Delimiter);
-                        sb.Append(Startpoint);
-                        sb.Append(sEG.Terminator);
-                        string rawData = sb.ToString();
-                        segments = sEG.toSEG(new SEG_DATA { Header = "HKKAZ", Num = client.SEGNUM,
-                            Version = client.HIKAZS, RefNum = 0, RawData = rawData });
-                        //segments = "HKKAZ:" + client.SEGNUM + ":" + client.HIKAZS + "+" + activeAccount.AccountNumber + "::280:" + activeAccount.AccountBankCode + "+N+" + FromDate + "+" + ToDate + "++" + Startpoint + "'";
-                    }
-                    else
-                    {
-                        StringBuilder sb = new StringBuilder();
-                        sb.Append(activeAccount.AccountIban);
-                        sb.Append(DEG.Separator);
-                        sb.Append(activeAccount.AccountBic);
-                        sb.Append(DEG.Separator);
-                        sb.Append(activeAccount.AccountNumber);
-                        sb.Append(DEG.Separator);
-                        sb.Append(activeAccount.SubAccountFeature);
-                        sb.Append(DEG.Separator);
-                        sb.Append(SEG_COUNTRY.Germany);
-                        sb.Append(DEG.Separator);
-                        sb.Append(activeAccount.AccountBankCode);
-                        sb.Append(sEG.Delimiter);
-                        sb.Append(DEG.DeAdd);
-                        sb.Append(sEG.Delimiter);
-                        sb.Append(FromDate );
-                        sb.Append(sEG.Delimiter);
-                        sb.Append(ToDate);
-                        sb.Append(sEG.Delimiter);
-                        sb.Append(sEG.Delimiter);
-                        sb.Append(Startpoint);
-                        sb.Append(sEG.Terminator);
-                        string rawData = sb.ToString();
-                        segments = sEG.toSEG(new SEG_DATA { Header = "HKKAZ", Num = client.SEGNUM,
-                            Version = client.HIKAZS, RefNum = 0, RawData = rawData });
-                        //segments = "HKKAZ:" + client.SEGNUM + ":" + client.HIKAZS + "+" + activeAccount.AccountIban + ":" + activeAccount.AccountBic + ":" + activeAccount.AccountNumber + "::280:" + activeAccount.AccountBankCode + "+N+" + FromDate + "+" + ToDate + "++" + Startpoint + "'";
-                    }    
-                }
-            }
+            string segments = Segment(client, FromDate, ToDate, Startpoint);
 
             if (client.BPD.IsTANRequired("HKKAZ"))
             {
@@ -283,6 +56,47 @@ namespace libfintx.FinTS
             client.Parse_Message(response);
 
             return response;
+        }
+
+        /// <summary>
+        /// The HKKAZ segment, without sending it. It names the account as the bank lists it in the
+        /// UPD: from version 7 on with IBAN and BIC before account number, sub-account feature,
+        /// country and bank code, before that without them. Then all accounts (N), the period, the
+        /// maximum number of entries (empty) and the touchdown point; empty trailing elements are
+        /// left out.
+        /// </summary>
+        internal static string Segment(FinTsClient client, string fromDate, string toDate, string startpoint)
+        {
+            AccountInformation account = ResolveAccount(client);
+
+            client.SEGNUM = Convert.ToInt16(SEG_NUM.Seg3);
+            SEG sEG = new SEG();
+
+            string accountNational = string.Join(DEG.Separator, account.AccountNumber, account.SubAccountFeature,
+                SEG_COUNTRY.Germany, account.AccountBankCode);
+            string[] elements =
+            {
+                client.HIKAZS < 7
+                    ? accountNational
+                    : string.Join(DEG.Separator, account.AccountIban, account.AccountBic, accountNational),
+                DEG.DeAdd,
+                fromDate ?? string.Empty,
+                toDate ?? string.Empty,
+                string.Empty,
+                startpoint ?? string.Empty,
+            };
+            int used = elements.Length;
+            while (used > 2 && elements[used - 1].Length == 0)
+                used--;
+
+            return sEG.toSEG(new SEG_DATA
+            {
+                Header = "HKKAZ",
+                Num = client.SEGNUM,
+                Version = client.HIKAZS,
+                RefNum = 0,
+                RawData = string.Join(sEG.Delimiter, elements, 0, used) + sEG.Terminator
+            });
         }
 
         /// <summary>

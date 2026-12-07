@@ -2,6 +2,11 @@
 
 This project follows [Semantic Versioning](https://semver.org/): a major version for breaking changes, a minor version for new features and a patch version for bug fixes.
 
+## Unreleased
+
+- :bug: *fix* `Transactions` answers with a clear error (9000) instead of sending HKKAZ version 0 when the bank offers no MT940 statements, only camt ([#53](https://github.com/libfintx/libfintx/issues/53))
+- :bug: *fix* HKKAZ version 7 with a touchdown point separates country and bank code
+
 ## Version 1.5.0 (2026-11-21)
 
 - :tada: add securities statement (Depotaufstellung) via HKWPD and MT535: `FinTsClient.Holdings` and the new `MT535Parser` in `libfintx.Swift` ([#95](https://github.com/libfintx/libfintx/pull/95))
