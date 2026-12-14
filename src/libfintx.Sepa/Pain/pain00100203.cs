@@ -237,6 +237,6 @@ namespace libfintx.Sepa
         private static string EndToEndIdFor(Pain00100203CtData transaction) =>
             string.IsNullOrWhiteSpace(transaction.EndToEndId)
                 ? "NOTPROVIDED"
-                : SepaHelper.Escape(transaction.EndToEndId);
+                : SepaHelper.ValidateEndToEndId(transaction.EndToEndId);
     }
 }
