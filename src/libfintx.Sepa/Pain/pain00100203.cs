@@ -199,7 +199,7 @@ namespace libfintx.Sepa
                 string Message_ =
                     /**/ "<CdtTrfTxInf>" +
                     /*-1-*/ "<PmtId>" +
-                    /*--2--*/ "<EndToEndId>NOTPROVIDED</EndToEndId>" +
+                    /*--2--*/ "<EndToEndId>" + EndToEndIdFor(transaction) + "</EndToEndId>" +
                     /*-1-*/ "</PmtId>" +
                     /*-1-*/ "<Amt>" +
                     /*--2--*/ "<InstdAmt Ccy=\"EUR\">" + Amount__ + "</InstdAmt>" +
@@ -228,5 +228,15 @@ namespace libfintx.Sepa
 
             return Message;
         }
+
+        /// <summary>
+        /// End-to-End-Referenz der Zahlung. Ohne eigene Kennung schreibt die Bank ihre eigene in den
+        /// Kontoauszug, und der Auftrag laesst sich dort nicht mehr zuordnen - dann gilt der
+        /// Platzhalter der SEPA-Regeln.
+        /// </summary>
+        private static string EndToEndIdFor(Pain00100203CtData transaction) =>
+            string.IsNullOrWhiteSpace(transaction.EndToEndId)
+                ? "NOTPROVIDED"
+                : SepaHelper.Escape(transaction.EndToEndId);
     }
 }

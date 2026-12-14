@@ -30,5 +30,12 @@ namespace libfintx.Sepa
         public string ReceiverBic { get; set; }
         public decimal Amount { get; set; }
         public string Usage { get; set; }
+
+        /// <summary>
+        /// End-to-end reference of this transaction (max. 35 characters). Without it the bank
+        /// assigns its own reference and the caller can no longer match the statement entry to
+        /// the transfer - so "NOTPROVIDED" is only the fallback.
+        /// </summary>
+        public string EndToEndId { get; set; }
     }
 }
