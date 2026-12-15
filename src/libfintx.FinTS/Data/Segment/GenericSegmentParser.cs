@@ -32,8 +32,10 @@ namespace libfintx.FinTS.Data.Segment
         public Segment ParseSegment(Segment segment)
         {
             // The reference to a segment of the request is optional; some banks send its colon
-            // without a number ("HIRMG:2:2:+0010::...").
-            var match = Regex.Match(segment.Value, @"^(?<Name>[A-Z]+):(?<Number>\d+):(?<Version>\d+)(:(?<Ref>\d*))?\+(?<Payload>.*)");
+            // without a number ("HIRMG:2:2:+0010::..."). Singleline: binary data such as the photoTAN image in HITAN
+            // contains line feeds, and the payload has to run to its end.
+            var match = Regex.Match(segment.Value, @"^(?<Name>[A-Z]+):(?<Number>\d+):(?<Version>\d+)(:(?<Ref>\d*))?\+(?<Payload>.*)",
+                RegexOptions.Singleline);
             if (!match.Success)
                 throw new ArgumentException($"Segment has invalid format.{Environment.NewLine}{segment.Value}");
 

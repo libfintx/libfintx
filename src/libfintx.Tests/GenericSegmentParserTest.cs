@@ -46,6 +46,44 @@ public class GenericSegmentParserTest
         Assert.Equal($"@{camt.Length}@{camt}", segment.DataElements[2]);
     }
 
+    /// <summary>
+    /// The photoTAN image the bank sends in HITAN as binary data: two-byte length, MIME type, two-byte length, PNG. A PNG
+    /// always contains line feeds (its signature alone does), and here also the FinTS syntax characters.
+    /// </summary>
+    private static string PhotoTanImage()
+    {
+        const string mimeType = "image/png";
+        const string png = "\u0089PNG\r\n\u001a\n\u0000\u0000\u0000\rIHDR'+?@:\nÿ\u0000";
+        return "\u0000" + (char) mimeType.Length + mimeType + "\u0000" + (char) png.Length + png;
+    }
+
+    [Fact]
+    public void TestHitanWithPhotoTanImage()
+    {
+        var image = PhotoTanImage();
+        var segmentCode = $"HITAN:5:6:5+4++4711-REF+Dies ist Ihre photoTAN Challenge.+@{image.Length}@{image}";
+        var segment = new GenericSegmentParser().ParseSegment(new Segment(segmentCode));
+
+        Assert.Equal("HITAN", segment.Name);
+        Assert.Equal(5, segment.DataElements.Count);
+        Assert.Equal("4711-REF", segment.DataElements[2]);
+        Assert.Equal($"@{image.Length}@{image}", segment.DataElements[4]);
+    }
+
+    [Fact]
+    public void TestPhotoTanChallengeGivesTheOrderReference()
+    {
+        var image = PhotoTanImage();
+        var message = "HNHBK:1:3+000000000100+300+DIALOG1+2'HIRMG:2:2+0010::Nachricht entgegengenommen.'"
+            + "HIRMS:3:2:4+0030::Auftragsfreigabe erforderlich.'"
+            + $"HITAN:4:6:4+4++4711-REF+Dies ist Ihre photoTAN Challenge.+@{image.Length}@{image}'HNHBS:5:1+2'";
+        var client = TestHelper.CreateTestClient();
+
+        client.Parse_Message(message);
+
+        Assert.Equal("4711-REF", client.HITAN);
+    }
+
     [Fact]
     public void TestEmptyReference()
     {
