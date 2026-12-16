@@ -44,7 +44,7 @@ namespace libfintx.Sepa.Helper
                     "Die EndToEndId darf nicht mit '/' beginnen oder enden und kein '//' enthalten.",
                     nameof(endToEndId));
 
-            if (!Regex.Match(endToEndId, @"^[a-zA-Z0-9/\-?:().,'+ ]*$").Success)
+            if (!Regex.Match(endToEndId, @"\A[a-zA-Z0-9/\-?:().,'+ ]*\z").Success)
                 throw new ArgumentException(
                     "Die EndToEndId enthält ein unzulässiges Zeichen. Erlaubt sind a-z, A-Z, 0-9, "
                     + "Leerzeichen sowie / - ? : ( ) . , ' +.", nameof(endToEndId));

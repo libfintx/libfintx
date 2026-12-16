@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using libfintx.Sepa;
 using libfintx.Sepa.Helper;
@@ -33,6 +33,8 @@ public class Test_EndToEndIdValidation
     [InlineData("RE-2026-12/")]
     [InlineData("RE//2026")]
     [InlineData("RE&2026")]
+    [InlineData("RE-2026-1\n")]
+    [InlineData("RE-2026-1\r\n")]
     public void Rejects_invalid_references(string reference)
     {
         Assert.Throws<ArgumentException>(() => SepaHelper.ValidateEndToEndId(reference));
