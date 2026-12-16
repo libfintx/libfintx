@@ -22,6 +22,36 @@ namespace libfintx.Sepa.Helper
             return SecurityElement.Escape(valid);
         }
 
+        /// <summary>
+        /// Prüft eine EndToEndId gegen die Regeln der SEPA-Implementierungsrichtlinien: höchstens
+        /// 35 Zeichen, nur die erlaubten Zeichen, kein '/' am Anfang oder Ende und kein "//".
+        /// Der Wert wird unverändert zurückgegeben – anders als <see cref="Escape"/> wird nichts
+        /// umgeschrieben, denn die Kennung muss so zurückkommen, wie der Aufrufer sie gesetzt hat.
+        /// </summary>
+        public static string ValidateEndToEndId(string endToEndId)
+        {
+            if (endToEndId == null)
+                throw new ArgumentNullException(nameof(endToEndId));
+
+            if (endToEndId.Length > 35)
+                throw new ArgumentException(
+                    "Die EndToEndId darf höchstens 35 Zeichen lang sein.", nameof(endToEndId));
+
+            if (endToEndId.StartsWith("/", StringComparison.Ordinal)
+                || endToEndId.EndsWith("/", StringComparison.Ordinal)
+                || endToEndId.Contains("//"))
+                throw new ArgumentException(
+                    "Die EndToEndId darf nicht mit '/' beginnen oder enden und kein '//' enthalten.",
+                    nameof(endToEndId));
+
+            if (!Regex.Match(endToEndId, @"\A[a-zA-Z0-9/\-?:().,'+ ]*\z").Success)
+                throw new ArgumentException(
+                    "Die EndToEndId enthält ein unzulässiges Zeichen. Erlaubt sind a-z, A-Z, 0-9, "
+                    + "Leerzeichen sowie / - ? : ( ) . , ' +.", nameof(endToEndId));
+
+            return endToEndId;
+        }
+
         public static string ConvertToValidSepaString(string str)
         {
             return new string(str.Select(c => ConvertToValidSepaString(c)).SelectMany(s => s).ToArray());

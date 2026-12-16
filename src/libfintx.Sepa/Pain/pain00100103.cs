@@ -196,7 +196,7 @@ namespace libfintx.Sepa
                 var Amount__ = transaction.Amount.ToString(CultureInfo.InvariantCulture);
 
                 string Message_ = "<PmtId>" +
-                    "<EndToEndId>NOTPROVIDED</EndToEndId>" +
+                    "<EndToEndId>" + EndToEndIdFor(transaction) + "</EndToEndId>" +
                     "</PmtId>" +
                     "<Amt>" +
                     "<InstdAmt Ccy=\"EUR\">" + Amount__ + "</InstdAmt>" +
@@ -230,5 +230,15 @@ namespace libfintx.Sepa
 
             return Message;
         }
+
+        /// <summary>
+        /// End-to-End-Referenz der Zahlung. Ohne eigene Kennung schreibt die Bank ihre eigene in den
+        /// Kontoauszug, und der Auftrag laesst sich dort nicht mehr zuordnen - dann gilt der
+        /// Platzhalter der SEPA-Regeln.
+        /// </summary>
+        private static string EndToEndIdFor(Pain00100203CtData transaction) =>
+            string.IsNullOrWhiteSpace(transaction.EndToEndId)
+                ? "NOTPROVIDED"
+                : SepaHelper.ValidateEndToEndId(transaction.EndToEndId);
     }
 }
