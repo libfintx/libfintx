@@ -120,15 +120,16 @@ public partial class FinTsClient
                 if (segment.Name == "HIRMS")
                 {
                     // HIRMS:3:2:2+9942::PIN falsch. Zugang gesperrt.'
-                    string[] HIRMS_messages = segment.Payload.Split('+');
-                    foreach (var HIRMS_message in HIRMS_messages)
+                    foreach (var HIRMS_message in segment.DataElements)
                     {
                         var message = Parse_BankCode_Message(HIRMS_message);
                         if (message != null)
                             result.Add(message);
                     }
 
-                    var securityMessage = result.FirstOrDefault(m => m.Code == "3920");
+                    // A 3920 that names no method does not refuse the one in use: the other codes of
+                    // the answer tell whether the bank accepts the dialog
+                    var securityMessage = result.FirstOrDefault(m => m.Code == "3920" && Regex.IsMatch(m.Message, @"(?<!\d)9\d\d(?!\d)"));
                     if (securityMessage != null)
                     {
                         string message = securityMessage.Message;

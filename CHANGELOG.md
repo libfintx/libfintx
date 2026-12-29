@@ -2,6 +2,10 @@
 
 This project follows [Semantic Versioning](https://semver.org/): a major version for breaking changes, a minor version for new features and a patch version for bug fixes.
 
+## Unreleased
+
+- :bug: *fix* return the bank's answer when its 3920 names no TAN method instead of throwing "Invalid HIRMS/Tan-Mode", and read a 3920 whose text contains an escaped `+`
+
 ## Version 1.5.0 (2026-11-21)
 
 - :tada: add securities statement (Depotaufstellung) via HKWPD and MT535: `FinTsClient.Holdings` and the new `MT535Parser` in `libfintx.Swift` ([#95](https://github.com/libfintx/libfintx/pull/95))
